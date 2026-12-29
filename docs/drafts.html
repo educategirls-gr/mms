@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <title>EG Meeting Management System | Uttar Pradesh</title>
+</head>
+<body>
+<script>
+// UP's address is up.dataimpact.in since 29 Dec 2026. What someone had typed here and not yet
+// sent is kept by the browser for this address alone. The sign-in page there opens this page
+// unseen and asks for it (web/index/js/02_old_address.js in educategirls-gr/EG-MMS-UP): the
+// drafts and the chosen language, nothing else. Only that address is answered, and the copy
+// here goes once it says that the drafts have arrived.
+(function () {
+  var NEW = 'https://up.dataimpact.in', KEPT = /^eg_(lang|draft_.+|plan_draft_.+)$/, kept = {};
+  if (window.parent === window) { location.replace(NEW + '/'); return; }
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (KEPT.test(k)) kept[k] = localStorage.getItem(k);
+    }
+  } catch (e) { return; }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== NEW || e.source !== window.parent || e.data !== 'moved') return;
+    Object.keys(kept).forEach(function (k) { localStorage.removeItem(k); });
+  });
+  window.parent.postMessage({ kept: kept }, NEW);
+})();
+</script>
+</body>
+</html>
